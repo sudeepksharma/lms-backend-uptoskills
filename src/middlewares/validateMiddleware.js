@@ -1,22 +1,13 @@
 const { validationResult } = require("express-validator");
+const { errorResponse } = require("../utils/responseHandler");
 
-const validate = (validations) => {
-  return async (req, res, next) => {
-    for (const validation of validations) {
-      await validation.run(req);
-    }
+const validateMiddleware = (req, res, next) => {
+  const errors = validationResult(req);
 
-    const errors = validationResult(req);
-
-    if (errors.isEmpty()) {
-      return next();
-    }
-
-    return res.status(400).json({
-      success: false,
-      errors: errors.array(),
-    });
-  };
+  if (!errors.isEmpty()) {
+    return errorResponse(res, "Validation failed", 400, errors.array());
+  }
+  next();
 };
 
-module.exports = validate;
+module.exports = validateMiddleware;

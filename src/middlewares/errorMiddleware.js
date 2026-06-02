@@ -1,10 +1,14 @@
-const errorMiddleware = (err, req, res, next) => {
-  console.error(err.stack);
+const { errorResponse } = require("../utils/responseHandler");
 
-  res.status(500).json({
-    success: false,
-    message: err.message || "Internal Server Error",
+const errorMiddleware = (err, req, res, next) => {
+  const statusCode = err.statusCode || 500;
+
+  console.error({
+    message: err.message,
+    stack: err.stack,
   });
+
+  return errorResponse(res, err.message || "Internal Server Error", statusCode);
 };
 
 module.exports = errorMiddleware;
