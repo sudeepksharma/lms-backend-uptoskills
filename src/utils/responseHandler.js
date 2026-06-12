@@ -1,9 +1,4 @@
-const successResponse = (
-  res,
-  data = null,
-  message = "Success",
-  statusCode = 200,
-) => {
+const successResponse = (res, data, message = "Success", statusCode = 200) => {
   return res.status(statusCode).json({
     success: true,
     message,
@@ -19,12 +14,9 @@ const errorResponse = (
 ) => {
   return res.status(statusCode).json({
     success: false,
-    message: message,
+    message,
     errors,
   });
 };
 
-module.exports = {
-  successResponse,
-  errorResponse,
-};
+module.exports = { successResponse, errorResponse };
