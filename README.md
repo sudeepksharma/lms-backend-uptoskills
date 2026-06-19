@@ -1,84 +1,202 @@
 # LMS Backend
 
-A modular Learning Management System (LMS) backend built using Node.js, Express.js, and PostgreSQL.
+A Learning Management System (LMS) backend built using Node.js, Express.js, PostgreSQL, and Sequelize ORM.
+
+---
 
 ## Tech Stack
 
 - Node.js
 - Express.js
 - PostgreSQL
-- pg
-- express-validator
-- dotenv
+- Sequelize ORM
+- Express Validator
+- Dotenv
 
 ---
 
 ## Project Structure
 
 ```text
-src
-├── config
-│   └── db.js
+lms-backend/
 │
-├── middlewares
-│   ├── errorMiddleware.js
-│   └── validateMiddleware.js
+├── server.js
 │
-├── modules
-│   └── lesson
-│       ├── lesson.controller.js
-│       ├── lesson.repository.js
-│       ├── lesson.routes.js
-│       ├── lesson.service.js
-│       └── lesson.validation.js
+├── src/
+│   ├── config/
+│   │   └── db.js
+│   │
+│   ├── controllers/
+│   │   ├── courseController.js
+│   │   └── lessonController.js
+│   │
+│   ├── models/
+│   │   ├── course.js
+│   │   ├── lesson.js
+│   │   └── index.js
+│   │
+│   ├── routes/
+│   │   ├── courseRoutes.js
+│   │   └── lessonRoutes.js
+│   │
+│   ├── validators/
+│   │   ├── courseValidator.js
+│   │   └── lessonValidator.js
+│   │
+│   ├── middlewares/
+│   │   ├── validateMiddleware.js
+│   │   └── errorMiddleware.js
+│   │
+│   └── utils/
+│       └── responseHandler.js
 │
-├── utils
-│   └── responseHandler.js
+└── .env
 ```
 
 ---
 
-## Features Implemented
+## Database Design
 
-### Lesson Module
+### Course
 
-- Create Lesson
-- Get All Lessons
-- Get Lesson By ID
-- Update Lesson
-- Delete Lesson
-- Get Lessons By Course ID
+| Field          | Type    |
+| -------------- | ------- |
+| course_id      | UUID    |
+| title          | STRING  |
+| description    | TEXT    |
+| category       | STRING  |
+| level          | STRING  |
+| cover_url      | STRING  |
+| mentor_id      | UUID    |
+| enrolled_count | INTEGER |
 
-### Validation
+### Lesson
 
-Implemented request validation using `express-validator`.
-
-### Error Handling
-
-Centralized error handling using custom middleware.
-
-### Response Handling
-
-Standardized API responses using reusable response handlers.
-
-### Database Layer
-
-Implemented Repository Pattern for database operations.
+| Field        | Type    |
+| ------------ | ------- |
+| lesson_id    | UUID    |
+| title        | STRING  |
+| content      | TEXT    |
+| duration_min | INTEGER |
+| course_id    | UUID    |
 
 ---
 
-## Environment Variables
+## Relationships
 
-Create a `.env` file in the root directory:
+```text
+Course (1)
+    │
+    │ hasMany
+    ▼
+Lesson (N)
 
-```env
-DB_USER=postgres
-DB_HOST=localhost
-DB_NAME=lms
-DB_PASSWORD=your_password
-DB_PORT=5432
+Lesson belongsTo Course
+```
 
-PORT=8000
+---
+
+## API Endpoints
+
+### Course APIs
+
+| Method | Endpoint         | Description      |
+| ------ | ---------------- | ---------------- |
+| POST   | /api/courses     | Create Course    |
+| GET    | /api/courses     | Get All Courses  |
+| GET    | /api/courses/:id | Get Course By ID |
+| PUT    | /api/courses/:id | Update Course    |
+| DELETE | /api/courses/:id | Delete Course    |
+
+---
+
+### Lesson APIs
+
+| Method | Endpoint         | Description      |
+| ------ | ---------------- | ---------------- |
+| POST   | /api/lessons     | Create Lesson    |
+| GET    | /api/lessons     | Get All Lessons  |
+| GET    | /api/lessons/:id | Get Lesson By ID |
+| PUT    | /api/lessons/:id | Update Lesson    |
+| DELETE | /api/lessons/:id | Delete Lesson    |
+
+---
+
+## Request Flow
+
+```text
+Client Request
+      │
+      ▼
+Routes
+      │
+      ▼
+Validators
+      │
+      ▼
+Controllers
+      │
+      ▼
+Sequelize Models
+      │
+      ▼
+PostgreSQL Database
+      │
+      ▼
+Response Handler
+      │
+      ▼
+Client Response
+```
+
+---
+
+## Validation
+
+### Course Validation
+
+- Title is required
+- Description is optional
+
+### Lesson Validation
+
+- Title is required
+- Content is required
+- Course ID must be a valid UUID
+
+---
+
+## Error Handling
+
+Global error handling is implemented using:
+
+```js
+errorMiddleware.js;
+```
+
+Validation errors are handled through:
+
+```js
+validateMiddleware.js;
+```
+
+Standard response format:
+
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {}
+}
+```
+
+Error format:
+
+```json
+{
+  "success": false,
+  "message": "Error Message"
+}
 ```
 
 ---
@@ -98,118 +216,62 @@ cd lms-backend
 npm install
 ```
 
-### Run Server
+### Configure Environment Variables
+
+Create a `.env` file:
+
+```env
+PORT=5000
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=lms_db
+DB_USER=postgres
+DB_PASSWORD=password
+```
+
+### Run Application
 
 ```bash
 npm start
 ```
 
-Server will start on:
+Server starts on:
 
 ```text
-http://localhost:8000
+http://localhost:5000
 ```
 
 ---
 
-## API Endpoints
+## Team Responsibility
 
-### Get All Lessons
+### Sudeep Sharma – Lesson & Content Management
 
-```http
-GET /api/lessons
-```
+Implemented:
 
-### Get Lesson By ID
-
-```http
-GET /api/lessons/:id
-```
-
-### Create Lesson
-
-```http
-POST /api/lessons
-```
-
-Request Body:
-
-```json
-{
-  "course_id": 1,
-  "title": "Introduction",
-  "content": "Lesson Content",
-  "order_index": 1,
-  "duration_min": 20
-}
-```
-
-### Update Lesson
-
-```http
-PUT /api/lessons/:id
-```
-
-Request Body:
-
-```json
-{
-  "title": "Updated Lesson",
-  "content": "Updated Content",
-  "order_index": 1,
-  "duration_min": 25
-}
-```
-
-### Delete Lesson
-
-```http
-DELETE /api/lessons/:id
-```
-
-### Get Lessons By Course ID
-
-```http
-GET /api/lessons/course/:courseId
-```
-
----
-
-## Architecture
-
-The project follows a layered architecture:
-
-```text
-Route
- ↓
-Validation
- ↓
-Controller
- ↓
-Service
- ↓
-Repository
- ↓
-PostgreSQL
-```
-
-### Responsibilities
-
-- Routes → Define API endpoints
-- Controller → Handle requests and responses
-- Service → Business logic
-- Repository → Database operations
-- Middleware → Validation and error handling
-- Utils → Shared utility functions
+- Lesson CRUD APIs
+- Course-Lesson Relationship
+- Lesson Validation
+- Course Update API
+- Course Delete API
+- Response Handling
+- Error Handling
+- PostgreSQL Integration using Sequelize
 
 ---
 
 ## Future Enhancements
 
-- Course Module
-- User Authentication & Authorization
-- UUID Support
-- PATCH APIs for Partial Updates
-- Logging
-- Unit Testing
-- API Documentation (Swagger)
+- Authentication & Authorization
+- Enrollment Management
+- Progress Tracking
+- AI Mentor Integration
+- Search & Filtering
+- Pagination & Sorting
+
+---
+
+## Author
+
+Sudeep Sharma
